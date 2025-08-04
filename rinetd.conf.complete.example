@@ -1,0 +1,60 @@
+# rinetd_py 完整配置示例文件
+
+# 全局设置
+# 日志文件路径
+logfile /var/log/rinetd.log
+
+# 全局访问控制规则
+# 允许所有本地网络访问
+allow 192.168.0.0/16
+allow 10.0.0.0/8
+allow 172.16.0.0/12
+# 拒绝特定IP
+deny 1.2.3.4
+
+# ===== TCP转发规则 =====
+
+# 基本TCP转发 - 将本地8080端口转发到example.com的80端口
+0.0.0.0 8080 example.com 80
+
+# 带源地址绑定的TCP转发 - 指定出站连接使用192.168.1.10作为源IP
+0.0.0.0 8443 secure-server.example.com 443 src=192.168.1.10
+
+# 带访问控制的TCP转发 - 只允许特定IP访问
+0.0.0.0 3306 db.example.com 3306 allow 10.0.0.5 allow 10.0.0.6
+
+# IPv6 TCP转发示例
+[::] 8080 [2001:db8::1] 80
+
+# ===== UDP转发规则 =====
+
+# 基本UDP转发 - DNS服务转发
+udp 0.0.0.0 53 8.8.8.8 53
+
+# 带超时设置的UDP转发 - 设置120秒超时（适用于DNS等短连接服务）
+udp 0.0.0.0 5353 dns.example.com 53 timeout=120
+
+# 带源地址绑定的UDP转发 - 游戏服务器（指定出站连接使用192.168.1.20作为源IP）
+udp 0.0.0.0 27015 game-server.example.com 27015 src=192.168.1.20
+
+# 同时使用源地址绑定和超时设置的UDP转发
+udp 0.0.0.0 5060 voip-server.example.com 5060 src=192.168.1.30 timeout=300
+
+# 带访问控制的UDP转发 - 只允许特定网段访问
+udp 0.0.0.0 1194 vpn.example.com 1194 allow 192.168.10.0/24
+
+# IPv6 UDP转发示例
+udp [::] 53 [2001:4860:4860::8888] 53
+
+# ===== 高级用例 =====
+
+# 简单负载均衡 - 将同一端口转发到多个目标服务器
+0.0.0.0 80 web-server1.example.com 80
+0.0.0.0 80 web-server2.example.com 80
+
+# 端口映射链 - 多级转发
+0.0.0.0 8080 localhost 8081
+0.0.0.0 8081 final-server.example.com 80
+
+# 安全隧道配置 - 与SSH隧道结合使用
+127.0.0.1 8022 internal-server 22
